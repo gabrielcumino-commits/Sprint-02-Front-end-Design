@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense+ · Vision+</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    .onb-screen {
+      background: var(--color-bg-dark);
+      padding: 0;
+      justify-content: flex-end;
+    }
+
+    .orb-top {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(46,229,168,0.25) 0%, transparent 65%);
+      top: -60px;
+      left: -60px;
+      animation: glow-pulse 5s ease-in-out infinite;
+    }
+    .orb-right {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(108,99,255,0.3) 0%, transparent 65%);
+      top: 10%;
+      right: -40px;
+      animation: glow-pulse 4s ease-in-out infinite 1s;
+    }
+
+    .bg-upper {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, #0a0b14 0%, transparent 100%);
+      z-index: 0;
+    }
+
+    .feature-preview {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 52%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      padding-top: 48px;
+      gap: 20px;
+    }
+
+    /* Simulated camera viewfinder */
+    .viewfinder {
+      width: 180px;
+      height: 130px;
+      border: 2px solid rgba(108,99,255,0.6);
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeInUp 0.6s ease both;
+    }
+    .viewfinder::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(46,229,168,0.5);
+      border-radius: 10px;
+    }
+    .vf-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--color-green);
+      border-style: solid;
+    }
+    .vf-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+    .vf-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+    .vf-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+    .vf-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+    .vf-label {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--color-green);
+      background: rgba(46,229,168,0.15);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      position: absolute;
+      bottom: -14px;
+    }
+
+    .card-sheet {
+      position: relative;
+      z-index: 2;
+      background: #F5F5FF;
+      border-radius: 32px 32px 0 0;
+      padding: 40px 28px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 52%;
+      animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .card-pill {
+      width: 40px; height: 4px;
+      background: #C8C8E8;
+      border-radius: var(--radius-full);
+      align-self: center;
+      margin-bottom: 8px;
+    }
+
+    .step-badge {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #2EE5A8;
+      background: rgba(46,229,168,0.12);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      align-self: flex-start;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #1C1E33;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: #6B6B8A;
+      line-height: 1.7;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .btn-back {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #6B6B8A;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 16px 8px;
+      transition: color var(--transition);
+    }
+    .btn-back:hover { color: var(--color-purple); }
+
+    .btn-next-card {
+      background: var(--color-purple);
+      color: white;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 16px 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-btn);
+    }
+    .btn-next-card:hover {
+      background: var(--color-purple-light);
+      transform: translateY(-1px);
+    }
+
+    .dots-card {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot-card {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #C8C8E8;
+    }
+    .dot-card.active {
+      width: 22px;
+      border-radius: var(--radius-full);
+      background: #2EE5A8;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen onb-screen">
+    <div class="glow-orb orb-top"></div>
+    <div class="glow-orb orb-right"></div>
+    <div class="bg-upper"></div>
+
+    <!-- Feature visual -->
+    <div class="feature-preview">
+      <div class="viewfinder">
+        <div class="vf-corner tl"></div>
+        <div class="vf-corner tr"></div>
+        <div class="vf-corner bl"></div>
+        <div class="vf-corner br"></div>
+        <!-- Eye icon inside -->
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <ellipse cx="18" cy="18" rx="15" ry="9" stroke="rgba(108,99,255,0.6)" stroke-width="2"/>
+          <circle cx="18" cy="18" r="5" fill="rgba(108,99,255,0.5)"/>
+          <circle cx="19.5" cy="16.5" r="1.5" fill="rgba(255,255,255,0.8)"/>
+        </svg>
+        <span class="vf-label">TEXTO DETECTADO</span>
+      </div>
+    </div>
+
+    <!-- Card sheet -->
+    <article class="card-sheet" aria-label="Recurso: Vision+">
+      <div class="card-pill"></div>
+      <span class="step-badge">Recurso 02</span>
+      <h2 class="card-title">Vision+</h2>
+      <p class="card-desc">
+        Aponte a câmera para qualquer texto e deixe o Sense+ ler em voz alta para você.
+        Contraste otimizado e OCR inteligente para melhor legibilidade.
+      </p>
+
+      <div class="dots-card">
+        <div class="dot-card"></div>
+        <div class="dot-card active"></div>
+        <div class="dot-card"></div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-back" onclick="goTo('onboarding2.html')">← Voltar</button>
+        <button class="btn-next-card" onclick="goTo('login.html')">
+          Começar
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h10M8 3l5 5-5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </article>
+  </main>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

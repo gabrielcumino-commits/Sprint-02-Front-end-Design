@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense+ · Início</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    .home-screen {
+      background: var(--color-bg-dark);
+      padding-bottom: 90px;
+    }
+
+    .orb-top {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(108,99,255,0.3) 0%, transparent 65%);
+      top: -100px; right: -80px;
+      animation: glow-pulse 5s ease-in-out infinite;
+    }
+
+    /* Header */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 56px 24px 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .greeting h1 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .greeting p {
+      font-size: 0.85rem;
+      color: var(--color-gray-500);
+      margin-top: 2px;
+    }
+
+    .avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-purple), var(--color-purple-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.3);
+      cursor: pointer;
+    }
+
+    /* Status pill */
+    .status-pill {
+      margin: 0 24px 24px;
+      background: rgba(46,229,168,0.1);
+      border: 1px solid rgba(46,229,168,0.25);
+      border-radius: var(--radius-full);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.1s;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--color-green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .status-pill span {
+      font-size: 0.85rem;
+      color: var(--color-green);
+      font-weight: 600;
+    }
+
+    /* Main CTA button */
+    .main-cta {
+      margin: 0 24px 28px;
+      background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-purple-dark) 100%);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+      box-shadow: var(--shadow-btn);
+      animation: fadeInUp 0.5s ease both 0.15s;
+      border: none;
+      width: calc(100% - 48px);
+      text-align: left;
+    }
+    .main-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(108,99,255,0.6);
+    }
+
+    .main-cta-bg {
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 140px; height: 140px;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+    }
+    .main-cta-bg-2 {
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 50%;
+    }
+
+    .cta-icon {
+      width: 52px; height: 52px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .main-cta h2 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 6px;
+    }
+    .main-cta p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .cta-arrow {
+      position: absolute;
+      bottom: 24px; right: 24px;
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Section heading */
+    .section-head {
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .section-head h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .section-head a {
+      font-size: 0.82rem;
+      color: var(--color-purple-light);
+      cursor: pointer;
+    }
+
+    /* Feature grid */
+    .feature-grid {
+      padding: 0 24px;
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.2s;
+    }
+
+    .feature-card {
+      flex: 1;
+      background: var(--color-bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+    .feature-card:hover {
+      border-color: var(--color-purple);
+      background: rgba(108,99,255,0.07);
+      transform: translateY(-2px);
+    }
+
+    .feature-card-icon {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-purple { background: rgba(108,99,255,0.2); }
+    .icon-green  { background: rgba(46,229,168,0.15); }
+
+    .feature-card h4 {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--color-white);
+    }
+    .feature-card p {
+      font-size: 0.78rem;
+      color: var(--color-gray-500);
+      line-height: 1.5;
+    }
+
+    /* Recent activity */
+    .activity-list {
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.25s;
+    }
+
+    .activity-item {
+      background: var(--color-bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .activity-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: rgba(108,99,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .activity-info { flex: 1; }
+    .activity-info h5 {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--color-white);
+      margin-bottom: 2px;
+    }
+    .activity-info span {
+      font-size: 0.75rem;
+      color: var(--color-gray-500);
+    }
+
+    .activity-time {
+      font-size: 0.75rem;
+      color: var(--color-gray-500);
+    }
+  </style>
+</head>
+<body>
+  <main class="screen home-screen">
+    <div class="glow-orb orb-top"></div>
+
+    <!-- Header -->
+    <header class="home-header anim-fade-in">
+      <div class="greeting">
+        <h1>Olá, João 👋</h1>
+        <p>Pronto para explorar?</p>
+      </div>
+      <div class="avatar" onclick="goTo('configuracoes.html')" role="button" aria-label="Configurações">JG</div>
+    </header>
+
+    <!-- Status -->
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      <span>Vision+ Ativo · Modo Acessibilidade</span>
+    </div>
+
+    <!-- Main CTA -->
+    <button class="main-cta" onclick="goTo('camera.html')" aria-label="Abrir câmera">
+      <div class="main-cta-bg"></div>
+      <div class="main-cta-bg-2"></div>
+
+      <div class="cta-icon">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="1" y="5" width="24" height="18" rx="4" stroke="white" stroke-width="2"/>
+          <circle cx="13" cy="14" r="5" stroke="white" stroke-width="2"/>
+          <circle cx="13" cy="14" r="2" fill="white"/>
+          <rect x="9" y="2" width="8" height="4" rx="1" stroke="white" stroke-width="1.5"/>
+          <circle cx="20" cy="9" r="1.5" fill="rgba(255,255,255,0.6)"/>
+        </svg>
+      </div>
+
+      <h2>Iniciar Vision+</h2>
+      <p>Abrir câmera e detectar texto</p>
+
+      <div class="cta-arrow">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 8h8M8 4l4 4-4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </button>
+
+    <!-- Feature cards -->
+    <div class="section-head">
+      <h3>Recursos</h3>
+      <a onclick="goTo('configuracoes.html')">Ver todos</a>
+    </div>
+
+    <div class="feature-grid">
+      <a class="feature-card" onclick="goTo('camera.html')" role="button">
+        <div class="feature-card-icon icon-purple">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M11 3C5.477 3 1 11 1 11s4.477 8 10 8 10-8 10-8S16.523 3 11 3z" stroke="#6C63FF" stroke-width="1.8"/>
+            <circle cx="11" cy="11" r="3.5" stroke="#6C63FF" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <h4>Vision+</h4>
+        <p>Leitura de texto com câmera</p>
+      </a>
+
+      <a class="feature-card" onclick="goTo('configuracoes.html')" role="button">
+        <div class="feature-card-icon icon-green">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="8" y="2" width="6" height="10" rx="3" stroke="#2EE5A8" stroke-width="1.8"/>
+            <path d="M4 11c0 3.866 3.134 7 7 7s7-3.134 7-7" stroke="#2EE5A8" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="11" y1="18" x2="11" y2="21" stroke="#2EE5A8" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="8" y1="21" x2="14" y2="21" stroke="#2EE5A8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>Guia de Voz</h4>
+        <p>Navegação auditiva em tempo real</p>
+      </a>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="section-head">
+      <h3>Histórico recente</h3>
+    </div>
+
+    <div class="activity-list">
+      <div class="activity-item" onclick="goTo('resultado.html')">
+        <div class="activity-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="2" width="14" height="16" rx="3" stroke="#6C63FF" stroke-width="1.5"/>
+            <path d="M7 7h6M7 10.5h6M7 14h4" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="activity-info">
+          <h5>A Fotossíntese</h5>
+          <span>Captura · há 42 minutos</span>
+        </div>
+        <span class="activity-time">2:15</span>
+      </div>
+
+      <div class="activity-item">
+        <div class="activity-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="2" width="14" height="16" rx="3" stroke="#6C63FF" stroke-width="1.5"/>
+            <path d="M7 7h6M7 10.5h4" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="activity-info">
+          <h5>Feudalismo · Modo de Produção</h5>
+          <span>Captura · ontem</span>
+        </div>
+        <span class="activity-time">4:52</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <div class="nav-item active" onclick="goTo('home.html')">
+      <span class="nav-icon">🏠</span>
+      <span>Início</span>
+    </div>
+    <div class="nav-item" onclick="goTo('camera.html')">
+      <span class="nav-icon">📷</span>
+      <span>Câmera</span>
+    </div>
+    <div class="nav-item" onclick="goTo('resultado.html')">
+      <span class="nav-icon">📄</span>
+      <span>Resultados</span>
+    </div>
+    <div class="nav-item" onclick="goTo('configuracoes.html')">
+      <span class="nav-icon">⚙️</span>
+      <span>Config.</span>
+    </div>
+  </nav>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

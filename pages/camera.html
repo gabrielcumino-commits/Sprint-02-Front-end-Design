@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense+ · Câmera</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    /* Variáveis de segurança (Fallback caso o global.css não carregue) */
+    :root {
+      --transition: 0.2s ease-in-out;
+      --radius-full: 9999px;
+      --color-purple: #6c63ff;
+      --color-purple-dark: #4b43c3;
+      --color-green: #00e676;
+      --color-bg-dark: #0a0c1a;
+    }
+
+    .camera-screen {
+      background: #000;
+      padding: 0;
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* Simulated camera feed */
+    .camera-feed {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(160deg,
+          rgba(10,12,26,0.85) 0%,
+          rgba(20,22,48,0.6) 50%,
+          rgba(5,8,18,0.9) 100%
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1; /* Definido z-index menor para não cobrir controles */
+    }
+
+    /* Grid lines mimicking camera */
+    .camera-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.06) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+    }
+
+    /* Top bar */
+    .cam-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 52px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10; /* Garante que fica por cima de tudo */
+      background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+    }
+
+    .cam-back {
+      width: 40px; height: 40px;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: background var(--transition);
+    }
+    .cam-back:hover { background: rgba(255,255,255,0.2); }
+
+    .cam-mode-badge {
+      font-family: var(--font-display, sans-serif);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: white;
+      background: rgba(108,99,255,0.7);
+      border: 1px solid rgba(108,99,255,0.5);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .cam-settings {
+      width: 40px; height: 40px;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: background var(--transition);
+    }
+    .cam-settings:hover { background: rgba(255,255,255,0.2); }
+
+    /* Scanning viewfinder */
+    .viewfinder-container {
+      position: relative;
+      width: 75%;
+      aspect-ratio: 4/3;
+      z-index: 5;
+    }
+
+    .vf-frame {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid rgba(108,99,255,0.4);
+      border-radius: 16px;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--color-green);
+      border-style: solid;
+    }
+    .vf-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+    .vf-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+    .vf-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+    .vf-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+    /* Scanning line */
+    .scan-line {
+      position: absolute;
+      left: 10px; right: 10px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-green), transparent);
+      border-radius: var(--radius-full);
+      animation: scan 2.5s ease-in-out infinite;
+      box-shadow: 0 0 12px var(--color-green);
+    }
+
+    @keyframes scan {
+      0%   { top: 10%; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { top: 90%; opacity: 0; }
+    }
+
+    /* Text detected overlay */
+    .text-detected {
+      position: absolute;
+      top: 20%;
+      left: 15%;
+      right: 15%;
+      border: 2px solid var(--color-green);
+      border-radius: 8px;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .detected-label {
+      position: absolute;
+      top: -12px;
+      left: 8px;
+      font-family: var(--font-display, sans-serif);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--color-green);
+      background: var(--color-bg-dark);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Caption pill (floating) */
+    .caption-pill {
+      position: absolute;
+      bottom: 44%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(20,21,38,0.85);
+      border: 1px solid rgba(108,99,255,0.35);
+      border-radius: var(--radius-full);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
+    }
+
+    .caption-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--color-green);
+    }
+    
+    .caption-pill span {
+      font-family: var(--font-display, sans-serif);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+    }
+
+    /* Bottom controls */
+    .cam-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 20px 24px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 10;
+      background: linear-gradient(0deg, rgba(0,0,0,0.85) 0%, transparent 100%);
+    }
+
+    /* Mode tabs */
+    .mode-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .mode-tab {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-display, sans-serif);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      padding: 8px 4px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition);
+      border: none;
+      background: none;
+    }
+    .mode-tab.active {
+      background: var(--color-purple);
+      color: white;
+    }
+
+    /* Capture controls row */
+    .capture-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .cam-action-btn {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: all var(--transition);
+    }
+    .cam-action-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* Main capture button */
+    .capture-btn {
+      width: 76px; height: 76px;
+      border-radius: 50%;
+      background: white;
+      border: 4px solid rgba(255,255,255,0.3);
+      outline: 3px solid rgba(255,255,255,0.15);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      position: relative;
+    }
+    .capture-btn:hover { transform: scale(1.05); }
+    .capture-btn.clicking { transform: scale(0.92); } /* Nova classe para efeito de clique do script */
+
+    .capture-btn-inner {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-purple), var(--color-purple-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(108,99,255,0.5);
+    }
+
+    /* Contrast badge */
+    .contrast-badge {
+      position: absolute;
+      top: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20,21,38,0.85);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      font-family: var(--font-display, sans-serif);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.7);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    /* Bottom nav row */
+    .cam-nav-row {
+      display: flex;
+      justify-content: space-around;
+      padding-top: 4px;
+    }
+    .cam-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.4);
+      cursor: pointer;
+    }
+    .cam-nav-item.active { color: white; }
+    .cam-nav-item .nav-icon { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <main class="screen camera-screen" aria-label="Câmera Vision+">
+
+    <!-- Simulated camera feed -->
+    <div class="camera-feed">
+      <div class="camera-grid"></div>
+
+      <!-- Viewfinder -->
+      <div class="viewfinder-container">
+        <div class="vf-frame"></div>
+        <div class="vf-corner tl"></div>
+        <div class="vf-corner tr"></div>
+        <div class="vf-corner bl"></div>
+        <div class="vf-corner br"></div>
+
+        <!-- Scanning line -->
+        <div class="scan-line"></div>
+
+        <!-- Detected text box (simulated) -->
+        <div class="text-detected">
+          <span class="detected-label">TEXTO DETECTADO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contrast optimized badge -->
+    <div class="contrast-badge">Contraste otimizado para leitura</div>
+
+    <!-- Top bar -->
+    <header class="cam-top">
+      <button class="cam-back" onclick="goTo('home.html')" aria-label="Voltar">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M11 4L6 9l5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <span class="cam-mode-badge">Vision+ · MODO AULA</span>
+
+      <button class="cam-settings" onclick="goTo('configuracoes.html')" aria-label="Configurações">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="3" stroke="white" stroke-width="1.5"/>
+          <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.05 3.05l1.41 1.41M13.54 13.54l1.41 1.41M3.05 14.95l1.41-1.41M13.54 4.46l1.41-1.41" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Caption pill (voice guide) -->
+    <div class="caption-pill">
+      <div class="caption-dot"></div>
+      <span>Alinhe o texto no centro</span>
+      <!-- mic icon -->
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="4.5" y="1" width="5" height="7" rx="2.5" fill="rgba(108,99,255,0.8)"/>
+        <path d="M2 7c0 2.76 2.24 5 5 5s5-2.24 5-5" stroke="rgba(108,99,255,0.8)" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="7" y1="12" x2="7" y2="14" stroke="rgba(108,99,255,0.8)" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Bottom controls -->
+    <div class="cam-bottom">
+
+      <!-- Mode tabs -->
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab" role="tab" type="button">AULA</button>
+        <button class="mode-tab active" role="tab" aria-selected="true" type="button">FOTO</button>
+        <button class="mode-tab" role="tab" type="button">VÍDEO</button>
+        <button class="mode-tab" role="tab" type="button">MAIS</button>
+      </div>
+
+      <!-- Capture row -->
+      <div class="capture-row">
+        <!-- Thumbnail (last capture) -->
+        <button class="cam-action-btn" aria-label="Última captura" type="button" onclick="goTo('resultado.html')">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1" y="1" width="20" height="20" rx="4" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+            <circle cx="11" cy="11" r="4" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+          </svg>
+        </button>
+
+        <!-- Main capture -->
+        <button class="capture-btn" onclick="capturePhoto()" aria-label="Capturar" type="button">
+          <div class="capture-btn-inner">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="14" r="6" fill="white"/>
+              <circle cx="14" cy="14" r="2.5" fill="rgba(108,99,255,0.8)"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Flip camera -->
+        <button class="cam-action-btn" aria-label="Virar câmera" type="button">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M4 11a7 7 0 0 1 7-7M18 11a7 7 0 0 1-7 7" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M11 4l-3 3 3 3" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 18l3-3-3-3" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Nav row -->
+      <div class="cam-nav-row">
+        <div class="cam-nav-item" onclick="goTo('home.html')">
+          <span class="nav-icon">👁️</span>
+          <span>Vision</span>
+        </div>
+        <div class="cam-nav-item active">
+          <span class="nav-icon">🎓</span>
+          <span>Aula</span>
+        </div>
+        <div class="cam-nav-item" onclick="goTo('resultado.html')">
+          <span class="nav-icon">🕐</span>
+          <span>Histórico</span>
+        </div>
+        <div class="cam-nav-item" onclick="goTo('configuracoes.html')">
+          <span class="nav-icon">👤</span>
+          <span>Perfil</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Função genérica de navegação para evitar erros caso não exista no app.js externo
+    function goTo(url) {
+      window.location.href = url;
+    }
+
+    function capturePhoto() {
+      const btn = document.querySelector('.capture-btn');
+      
+      // Aplica classe de animação temporária
+      btn.classList.add('clicking');
+      
+      // Cria o efeito visual de Flash
+      const flash = document.createElement('div');
+      flash.style.cssText = 'position:fixed; inset:0; background:white; opacity:0.7; z-index:9999; pointer-events:none; transition:opacity 0.3s ease;';
+      document.body.appendChild(flash);
+      
+      // Remove o efeito de flash rapidamente
+      setTimeout(() => {
+        flash.style.opacity = '0';
+        btn.classList.remove('clicking');
+      }, 100);
+      
+      // Redireciona para a página de resultados após a foto ser processada
+      setTimeout(() => {
+        flash.remove();
+        goTo('resultado.html');
+      }, 450);
+    }
+  </script>
+</body>
+</html>

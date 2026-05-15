@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sense+ · Compartilhar</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    .share-screen {
+      background: var(--color-bg-dark);
+      padding-bottom: 90px;
+    }
+
+    .orb-1 {
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(108,99,255,0.3) 0%, transparent 65%);
+      top: -60px; left: 50%; transform: translateX(-50%);
+      animation: glow-pulse 4s ease-in-out infinite;
+    }
+
+    .share-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 52px 20px 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .topbar-close {
+      width: 40px; height: 40px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-gray-700);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .topbar-close:hover { border-color: var(--color-purple); }
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* Success state */
+    .success-card {
+      margin: 0 20px 24px;
+      background: var(--color-bg-card);
+      border: 1px solid rgba(108,99,255,0.2);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .success-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-purple), var(--color-purple-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 40px rgba(108,99,255,0.4);
+    }
+
+    .success-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .success-desc {
+      font-size: 0.875rem;
+      color: var(--color-gray-300);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--color-bg-surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      width: 100%;
+    }
+    .status-row span { font-size: 0.85rem; color: var(--color-gray-300); }
+    .status-check {
+      color: var(--color-green);
+      margin-left: auto;
+    }
+
+    /* Format selector */
+    .section-label {
+      padding: 0 20px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--color-gray-500);
+      position: relative;
+      z-index: 1;
+    }
+
+    .format-row {
+      padding: 0 20px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.1s;
+    }
+
+    .format-btn {
+      flex: 1;
+      background: var(--color-bg-card);
+      border: 1.5px solid var(--color-gray-700);
+      border-radius: var(--radius-lg);
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .format-btn.active {
+      border-color: var(--color-purple);
+      background: rgba(108,99,255,0.08);
+    }
+    .format-btn h5 {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--color-white);
+    }
+    .format-icon {
+      width: 40px; height: 40px;
+      background: rgba(108,99,255,0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .format-btn.active .format-icon {
+      background: var(--color-purple);
+    }
+
+    /* Share via */
+    .via-grid {
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.15s;
+    }
+
+    .via-btn {
+      background: var(--color-bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-md);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .via-btn:hover {
+      border-color: var(--color-purple);
+      transform: translateY(-2px);
+    }
+    .via-btn span {
+      font-size: 0.68rem;
+      color: var(--color-gray-300);
+      text-align: center;
+    }
+    .via-icon { font-size: 1.4rem; }
+
+    /* Contacts */
+    .contacts-list {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.2s;
+    }
+
+    .contact-item {
+      background: var(--color-bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .contact-item:hover { border-color: var(--color-purple); }
+
+    .contact-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-purple), var(--color-purple-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .contact-avatar.green {
+      background: linear-gradient(135deg, #2EE5A8, #1BC88E);
+      color: #1C1E33;
+    }
+
+    .contact-avatar.orange {
+      background: linear-gradient(135deg, #FB923C, #E16020);
+    }
+
+    .contact-avatar.relative {
+      position: relative;
+    }
+
+    .contact-info { flex: 1; }
+    .contact-info h5 {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-white);
+      margin-bottom: 2px;
+    }
+    .contact-info span {
+      font-size: 0.75rem;
+      color: var(--color-gray-500);
+    }
+
+    .contact-online {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--color-green);
+      border: 2px solid var(--color-bg-dark);
+      position: absolute;
+      bottom: 0; right: 0;
+    }
+
+    /* Action buttons */
+    .action-wrap {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.5s ease both 0.25s;
+    }
+
+    .btn-conclude {
+      background: white;
+      color: #1C1E33;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      transition: all var(--transition);
+    }
+    .btn-conclude:hover { background: rgba(255,255,255,0.9); }
+
+    .btn-cam {
+      background: linear-gradient(135deg, var(--color-purple), var(--color-purple-dark));
+      color: white;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-btn);
+    }
+    .btn-cam:hover { transform: translateY(-2px); }
+
+    .file-link {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--color-purple-light);
+      cursor: pointer;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen share-screen">
+    <div class="glow-orb orb-1"></div>
+
+    <header class="share-topbar anim-fade-in">
+      <button class="topbar-close" onclick="goTo('resultado.html')" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3l10 10M13 3L3 13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="topbar-title">Compartilhar</span>
+      <div></div>
+    </header>
+
+    <!-- Success card -->
+    <div class="success-card">
+      <div class="success-icon">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <path d="M7 17l7 7 13-14" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 class="success-title">Enviado!</h2>
+      <p class="success-desc">O conteúdo foi compartilhado com sucesso no formato acessível</p>
+      <div class="status-row">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 9l4.5 4.5L15 5" stroke="#6C63FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span><strong>STATUS</strong>&nbsp;&nbsp;Processamento Concluído</span>
+        <svg class="status-check" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" fill="#2EE5A8" fill-opacity="0.2" stroke="#2EE5A8" stroke-width="1.3"/>
+          <path d="M5 8l2 2 4-4" stroke="#2EE5A8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Format -->
+    <p class="section-label">Formato</p>
+    <div class="format-row" role="group" aria-label="Formato de compartilhamento">
+      <button class="format-btn" onclick="selectFormat(this)">
+        <div class="format-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3v14M7 6.5l3-3.5 3 3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="2" y="15" width="16" height="3" rx="1" fill="white" fill-opacity="0.4"/>
+          </svg>
+        </div>
+        <h5>Áudio</h5>
+      </button>
+
+      <button class="format-btn active" onclick="selectFormat(this)">
+        <div class="format-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="2" width="14" height="16" rx="3" stroke="white" stroke-width="1.5"/>
+            <path d="M7 7h6M7 10h6M7 13h4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h5>Texto</h5>
+      </button>
+
+      <button class="format-btn" onclick="selectFormat(this)">
+        <div class="format-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="2" width="14" height="16" rx="3" stroke="white" stroke-width="1.5"/>
+            <rect x="5" y="5" width="10" height="5" rx="1" stroke="white" stroke-width="1"/>
+            <path d="M5 13h6" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h5>Img+Texto</h5>
+      </button>
+    </div>
+
+    <!-- Via app -->
+    <p class="section-label">Via Aplicativo</p>
+    <div class="via-grid">
+      <button class="via-btn">
+        <span class="via-icon">💬</span>
+        <span>WhatsApp</span>
+      </button>
+      <button class="via-btn">
+        <span class="via-icon">✉️</span>
+        <span>Email</span>
+      </button>
+      <button class="via-btn">
+        <span class="via-icon">📋</span>
+        <span>Copiar</span>
+      </button>
+      <button class="via-btn">
+        <span class="via-icon">•••</span>
+        <span>Mais</span>
+      </button>
+    </div>
+
+    <!-- Recent contacts -->
+    <p class="section-label">Contatos Recentes</p>
+    <div class="contacts-list">
+      <div class="contact-item">
+        <div class="contact-avatar relative">
+          AL
+          <div class="contact-online"></div>
+        </div>
+        <div class="contact-info">
+          <h5>Ana Lima</h5>
+          <span>Membro desde 2023</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-avatar green">
+          CM
+        </div>
+        <div class="contact-info">
+          <h5>Carlos Mendes</h5>
+          <span>Visto por último às 14:20</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-avatar orange">
+          GE
+        </div>
+        <div class="contact-info">
+          <h5>Grupo Eng. Software</h5>
+          <span>3 membros</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-wrap">
+      <button class="btn-cam" onclick="goTo('camera.html')">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="1" y="4" width="16" height="12" rx="3" stroke="white" stroke-width="1.5"/>
+          <circle cx="9" cy="10" r="3.5" stroke="white" stroke-width="1.5"/>
+          <rect x="6" y="1" width="6" height="3" rx="1" stroke="white" stroke-width="1.2"/>
+        </svg>
+        Voltar à Câmera
+      </button>
+      <p class="file-link" onclick="goTo('resultado.html')">Ver detalhes do arquivo</p>
+      <button class="btn-conclude" onclick="goTo('home.html')">Concluir</button>
+    </div>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script>
+    function selectFormat(btn) {
+      document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
